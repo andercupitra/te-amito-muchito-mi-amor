@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti, Mi Amor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;600&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+        }
+
+        /* ===== PANTALLA DE ENTRADA ===== */
+        #entry-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #entry-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .entry-modal {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px 40px;
+            border-radius: 30px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            animation: modalAppear 0.8s ease;
+        }
+
+        @keyframes modalAppear {
+            from { opacity: 0; transform: scale(0.8) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .entry-modal h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3em;
+            color: #764ba2;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .entry-modal p {
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .entry-modal input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: 2px solid #764ba2;
+            border-radius: 50px;
+            outline: none;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .entry-modal input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .entry-modal button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(118, 75, 162, 0.4);
+        }
+
+        .entry-modal button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(118, 75, 162, 0.6);
+        }
+
+        #entry-message {
+            margin-top: 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+            min-height: 30px;
+        }
+
+        .success-message {
+            color: #28a745;
+            animation: pulse 0.5s ease;
+        }
+
+        .error-message {
+            color: #dc3545;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* ===== PÁGINA PRINCIPAL ===== */
+        #main-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #main-content.visible {
+            display: block;
+            opacity: 1;
+        }
+
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            overflow: hidden;
+        }
+
+        .galaxy-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at top, rgba(147, 51, 234, 0.3), transparent),
+                radial-gradient(ellipse at bottom, rgba(59, 130, 246, 0.3), transparent);
+        }
+
+        .floating-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 182, 193, 0.6);
+            animation: float-up 15s infinite ease-in;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            animation: fadeInUp 1.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-content h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 5em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5), 0 0 40px rgba(255, 182, 193, 0.3); }
+            50% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.8), 0 0 60px rgba(255, 182, 193, 0.6); }
+        }
+
+        .hero-content p {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(15px); }
+        }
+
+        .scroll-indicator span {
+            display: block;
+            width: 30px;
+            height: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 25px;
+            position: relative;
+        }
+
+        .scroll-indicator span::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            animation: scroll 2s infinite;
+        }
+
+        @keyframes scroll {
+            0% { top: 10px; opacity: 1; }
+            100% { top: 30px; opacity: 0; }
+        }
+
+        /* ===== SECCIÓN DE MENSAJE ===== */
+        .message-section {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, #2a5298 0%, #1a1a2e 100%);
+            position: relative;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .message-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 60px 50px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .message-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .message-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            color: #ffd1dc;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 10px rgba(255, 182, 193, 0.3);
+        }
+
+        .message-card p {
+            font-size: 1.2em;
+            line-height: 2em;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: justify;
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+
+        .signature {
+            text-align: right;
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5em;
+            color: #ffd1dc;
+            margin-top: 40px;
+        }
+
+        /* ===== GALERÍA DE FOTOS ===== */
+        .gallery-section {
+            padding: 100px 20px;
+            background: #1a1a2e;
+            position: relative;
+        }
+
+        .gallery-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            color: #ffd1dc;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .photo-card {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.6s ease;
+            aspect-ratio: 1;
+        }
+
+        .photo-card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .photo-card:hover {
+            transform: scale(1.05) rotate(2deg);
+            box-shadow: 0 30px 80px rgba(255, 182, 193, 0.4);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .photo-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .photo-card:hover .photo-overlay {
+            transform: translateY(0);
+        }
+
+        .photo-overlay p {
+            color: white;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        /* ===== SPARKLES EFFECT ===== */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkle-anim 1.5s ease-out forwards;
+        }
+
+        @keyframes sparkle-anim {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .entry-modal h1 {
+                font-size: 2.5em;
+            }
+
+            .hero-content h1 {
+                font-size: 3em;
+            }
+
+            .hero-content p {
+                font-size: 1.2em;
+            }
+
+            .message-card {
+                padding: 40px 30px;
+            }
+
+            .message-card h2 {
+                font-size: 2em;
+            }
+
+            .message-card p {
+                font-size: 1em;
+                line-height: 1.8em;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- PANTALLA DE ENTRADA -->
+    <div id="entry-screen">
+        <div class="stars"></div>
+        <div class="entry-modal">
+            <h1>💖</h1>
+            <p>Esta página fue creada con amor...</p>
+            <input type="text" id="name-input" placeholder="Ingresa tu nombre" autocomplete="off">
+            <button onclick="checkName()">Entrar</button>
+            <div id="entry-message"></div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="main-content">
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <div class="galaxy-bg"></div>
+            <div class="floating-hearts"></div>
+            <div class="hero-content">
+                <h1>Valentina</h1>
+                <p>Mi estrella, mi universo, mi todo</p>
+            </div>
+            <div class="scroll-indicator">
+                <span></span>
+            </div>
+        </section>
+
+        <!-- MENSAJE ROMÁNTICO -->
+        <section class="message-section">
+            <div class="container">
+                <div class="message-card">
+                    <h2>Para el amor de mi vida</h2>
+                    <p>
+                        Valentina, no existen palabras suficientes para describir lo que significas para mí. Desde el momento en que entraste en mi vida, todo cambió. El mundo se volvió más brillante, los días más hermosos y cada momento a tu lado se convirtió en un regalo invaluable.
+                    </p>
+                    <p>
+                        Eres la razón por la que sonrío cada mañana, la inspiración de mis sueños y la paz que necesito al final del día. Tu risa es mi melodía favorita, tus ojos son el refugio donde encuentro calma, y tu amor es el hogar que siempre había buscado sin saberlo.
+                    </p>
+                    <p>
+                        Cada recuerdo contigo es un tesoro que guardo con cariño en mi corazón. Desde nuestras primeras conversaciones hasta los momentos más íntimos, cada instante ha construido la historia más hermosa que he vivido. Eres mi cómplice, mi mejor amiga, mi confidente y la persona con quien quiero compartir todos mis días.
+                    </p>
+                    <p>
+                        Contigo he aprendido que el amor verdadero no es solo una emoción, es una decisión diaria de elegirte, cuidarte y amarte en cada circunstancia. Eres mi presente más preciado y el futuro que deseo construir. Quiero envejecer a tu lado, crear mil recuerdos más, superar juntos cualquier obstáculo y celebrar cada victoria como si fuera la primera.
+                    </p>
+                    <p>
+                        Gracias por amarme tal como soy, por tu paciencia, tu ternura y por hacer de mi vida algo extraordinario. Eres y serás siempre el amor de mi vida, mi razón de ser y mi para siempre.
+                    </p>
+                    <div class="signature">Con todo mi amor, siempre tuyo</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GALERÍA DE FOTOS -->
+        <section class="gallery-section">
+            <h2>Nuestros momentos juntos</h2>
+            <div class="gallery-grid">
+                <div class="photo-card">
+                    <img src="foto 1.jpg" alt="Momento 1">
+                    <div class="photo-overlay">
+                        <p>Jamas Uno, sin el otro</p>
+                    </div>
+                </div>
+                <div class="photo-card">
+                    <img src="foto 2.jpg" alt="Momento 2">
+                    <div class="photo-overlay">
+                        <p>Risas y complicidad</p>
+                    </div>
+                </div>
+                <div class="photo-card">
+                    <img src="foto 3.jpg" alt="Momento 3">
+                    <div class="photo-overlay">
+                        <p>Aventuras inolvidables</p>
+                    </div>
+                </div>
+                <div class="photo-card">
+                    <img src="foto 4.jpg" alt="Momento 4">
+                    <div class="photo-overlay">
+                        <p>Amor en cada detalle</p>
+                    </div>
+                </div>
+                <div class="photo-card">
+                    <img src="foto 5.jpg" alt="Momento 5">
+                    <div class="photo-overlay">
+                        <p>Juntos hacia el futuro</p>
+                    </div>
+                </div>
+                <div class="photo-card">
+                    <img src="foto 6.jpg" alt="Momento 6">
+                    <div class="photo-overlay">
+                        <p>Por siempre tú y yo</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Crear estrellas en la pantalla de entrada
+        function createStars() {
+            const starsContainer = document.querySelector('.stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Crear corazones flotantes
+        function createFloatingHearts() {
+            const container = document.querySelector('.floating-hearts');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '💖';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heart.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 15000);
+            }, 2000);
+        }
+
+        // Validar nombre de entrada
+        function checkName() {
+            const input = document.getElementById('name-input');
+            const message = document.getElementById('entry-message');
+            const name = input.value.trim().toLowerCase();
+
+            if (!name) {
+                message.className = 'error-message';
+                message.textContent = 'Por favor ingresa un nombre';
+                return;
+            }
+
+            if (name === 'valentina') {
+                message.className = 'success-message';
+                message.innerHTML = '¡Siii, eres tú, el amor de mi vida! 💖';
+                setTimeout(() => {
+                    document.getElementById('entry-screen').classList.add('hidden');
+                    document.getElementById('main-content').classList.add('visible');
+                    createFloatingHearts();
+                    initScrollAnimations();
+                }, 2000);
+            } else {
+                message.className = 'error-message';
+                message.textContent = 'Lo siento, esta página es solo para mi niña hermosa';
+                input.value = '';
+            }
+        }
+
+        // Enter para enviar
+        document.getElementById('name-input')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkName();
+        });
+
+        // Animaciones al hacer scroll
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.2,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.message-card, .photo-card').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Efecto de sparkles al hacer click
+        document.addEventListener('click', (e) => {
+            if (document.getElementById('main-content').classList.contains('visible')) {
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        const sparkle = document.createElement('div');
+                        sparkle.className = 'sparkle';
+                        sparkle.style.left = e.pageX + (Math.random() * 40 - 20) + 'px';
+                        sparkle.style.top = e.pageY + (Math.random() * 40 - 20) + 'px';
+                        document.body.appendChild(sparkle);
+                        setTimeout(() => sparkle.remove(), 1500);
+                    }, i * 100);
+                }
+            }
+        });
+
+        // Inicializar estrellas
+        createStars();
+    </script>
+</body>
+</html>
